@@ -341,6 +341,31 @@ describe('Core', () => {
     expect(messages.length).toBe(1)
   })
 
+  it.each([
+    ['blank lines before it', '\n\n<!-- htmlhint alt-require:true -->\n', 4],
+    ['CRLF line breaks', '\r\n  <!-- htmlhint alt-require:true -->\r\n', 3],
+    ['line breaks in it', '<!--\nhtmlhint alt-require:true\n-->\n', 4],
+  ])(
+    'should keep the line numbers after an inline ruleset with %s',
+    (_, comment, line) => {
+      const messages = HTMLHint.verify(`${comment}<img src="a.png">`, {
+        'src-not-empty': true,
+      })
+
+      expect(messages).toHaveLength(1)
+      expect(messages[0].rule.id).toBe('alt-require')
+      expect(messages[0].line).toBe(line)
+    }
+  )
+
+  it('should apply disable comments after an inline ruleset with blank lines before it', () => {
+    const code =
+      '\n\n<!-- htmlhint alt-require:true -->\n<!-- htmlhint-disable-next-line -->\n<img src="a.png">\n<img src="b.png">'
+    const messages = HTMLHint.verify(code, { 'src-not-empty': true })
+
+    expect(messages.map(({ line }) => line)).toEqual([6])
+  })
+
   it('should not read past the end of an empty htmlhint comment', () => {
     const code = '<!-- htmlhint --><img src="a.png"><!-- end -->'
     const messages = HTMLHint.verify(code, { 'alt-require': true })

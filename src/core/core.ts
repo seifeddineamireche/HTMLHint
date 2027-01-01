@@ -71,7 +71,8 @@ class HTMLHintCore {
           }
         )
 
-        return ''
+        // Keep the line breaks, so that the next lines keep their numbers
+        return all.replace(/[^\r\n]+/g, '')
       }
     )
 
